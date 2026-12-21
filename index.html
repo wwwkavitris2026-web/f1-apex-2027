@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX 2027 — Formula 1 Racing</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Global Top Bar (visible in paddock screens) -->
+  <header id="topbar" class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 48 24" width="44" height="22" aria-hidden="true">
+          <path d="M2 22 L16 2 L32 2 L18 22 Z" fill="#e10600"/>
+          <path d="M22 22 L36 2 L46 2 L32 22 Z" fill="#f5f5f5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">APEX <span class="accent">2027</span></span>
+        <span class="brand-sub">2026 GRID · 2027 CALENDAR</span>
+      </div>
+    </div>
+
+    <nav id="step-nav" class="step-nav" aria-label="Setup Steps">
+      <button class="step-pill active" data-screen="controls"><span class="step-num">0</span> Controls</button>
+      <button class="step-pill" data-screen="team"><span class="step-num">1</span> Team</button>
+      <button class="step-pill" data-screen="driver"><span class="step-num">2</span> Driver</button>
+      <button class="step-pill" data-screen="gear"><span class="step-num">3</span> Suit &amp; Helmet</button>
+      <button class="step-pill" data-screen="circuits"><span class="step-num">4</span> 2027 Circuits</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btn-sound-toggle" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+      <button id="btn-controls-quick" class="icon-btn" title="Controls Guide (?)" aria-label="Controls Guide">⌨</button>
+    </div>
+  </header>
+
+  <main id="app" class="app-root">
+    <!-- SCREEN 0: CONTROLS GUIDE (Mandatory First Screen) -->
+    <section id="screen-controls" class="screen active">
+      <div class="hero-backdrop"></div>
+      <div class="container narrow-wide">
+        <div class="eyebrow">PRE-RACE BRIEFING · READ BEFORE ENTERING THE PADDOCK</div>
+        <h1 class="display-title">RACE <span class="accent">CONTROLS</span> GUIDE</h1>
+        <p class="lead-text">
+          Simple enough to pick up in 5 seconds, deep enough to chase purple sectors on the hardest 2027 Grand Prix circuits.
+          Both <strong>WASD</strong> and <strong>Arrow Keys</strong> work seamlessly!
+        </p>
+
+        <div class="controls-grid">
+          <div class="control-card highlight">
+            <div class="key-group">
+              <kbd>W</kbd> <span class="or">or</span> <kbd>↑</kbd>
+            </div>
+            <h3>Throttle / Accelerate</h3>
+            <p>Hold to push to full power. Ease off briefly before tight hairpins so you don't run wide into the gravel or barriers.</p>
+          </div>
+
+          <div class="control-card highlight">
+            <div class="key-group">
+              <kbd>S</kbd> <span class="or">or</span> <kbd>↓</kbd>
+            </div>
+            <h3>Brake / Reverse</h3>
+            <p>Smooth braking for corner entry. Hold while stopped to reverse out of a barrier if you ever spin off.</p>
+          </div>
+
+          <div class="control-card highlight">
+            <div class="key-group">
+              <kbd>A</kbd> <kbd>D</kbd> <span class="or">or</span> <kbd>←</kbd> <kbd>→</kbd>
+            </div>
+            <h3>Steer Left / Right</h3>
+            <p>Responsive F1 steering tuned for curbs and chicanes. Higher speed gives sharper downforce grip.</p>
+          </div>
+
+          <div class="control-card boost-card">
+            <div class="key-group">
+              <kbd class="wide">SPACE</kbd>
+            </div>
+            <h3>DRS / Overtake Boost</h3>
+            <p>Hold on straights to trigger extra speed! Charges automatically on every lap and builds faster while drafting rivals or braking hard.</p>
+          </div>
+
+          <div class="control-card">
+            <div class="key-group">
+              <kbd class="wide">SHIFT</kbd>
+            </div>
+            <h3>Tight Hairpin Drift</h3>
+            <p>Tap during ultra-tight corners (like Monaco Hairpin or Baku Castle) to rotate the rear end sharply.</p>
+          </div>
+
+          <div class="control-card">
+            <div class="key-group">
+              <kbd>V</kbd> / <kbd>H</kbd> / <kbd>C</kbd>
+            </div>
+            <h3>Cockpit View · Halo · Zoom</h3>
+            <p>Press <strong>V</strong> anytime to switch between <strong>First-Person Cockpit</strong> and <strong>Top-Down</strong>. Press <strong>H</strong> to toggle the Halo, <strong>P</strong> pause, <strong>R</strong> restart, <strong>M</strong> mute.</p>
+          </div>
+        </div>
+
+        <div class="tips-strip">
+          <div class="tip-item"><span class="tip-dot green"></span> <strong>Painted Curbs</strong> give extra corner angle, but going fully off-track onto grass/gravel slows you down.</div>
+          <div class="tip-item"><span class="tip-dot amber"></span> <strong>Upcoming Corner Arrow</strong> at the top of the race HUD warns you how sharp the next turn is (Green = Flat, Amber = Lift, Red = Brake!).</div>
+          <div class="tip-item"><span class="tip-dot purple"></span> <strong>Difficulty Levels 1 → 5</strong> go from wide-runoff classics like Austria &amp; Monza to unforgiving street walls in Singapore &amp; Monaco.</div>
+        </div>
+
+        <div class="touch-note">
+          Playing on a phone or tablet? On-screen steering, brake, throttle &amp; boost pedals appear automatically during a race.
+        </div>
+
+        <div class="screen-footer center">
+          <button id="btn-enter-paddock" class="btn-primary btn-lg">
+            I've Got the Controls — Choose My Team <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: TEAM SELECTION (All 11 2026 F1 Teams) -->
+    <section id="screen-team" class="screen">
+      <div class="container">
+        <div class="screen-header">
+          <div>
+            <div class="eyebrow">STEP 1 OF 4 · 2026 FORMULA 1 WORLD CHAMPIONSHIP GRID</div>
+            <h1 class="page-title">Choose Your <span class="accent">Constructor</span></h1>
+            <p class="sub-text">All 11 teams competing in the 2026 F1 season — including new factory entries Audi &amp; Cadillac.</p>
+          </div>
+          <div class="selected-badge" id="team-selected-badge"></div>
+        </div>
+
+        <div id="teams-grid" class="teams-grid"></div>
+
+        <div class="screen-footer between">
+          <button class="btn-secondary" data-nav="controls">← Controls Guide</button>
+          <button id="btn-to-driver" class="btn-primary" disabled>Continue to Favorite Driver →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: FAVORITE DRIVER (Cosmetic / Fan Pick) -->
+    <section id="screen-driver" class="screen">
+      <div class="container">
+        <div class="screen-header">
+          <div>
+            <div class="eyebrow">STEP 2 OF 4 · 2026 DRIVER LINEUP (22 DRIVERS)</div>
+            <h1 class="page-title">Pick Your <span class="accent">Favorite Driver</span></h1>
+            <p class="sub-text">Purely for pride &amp; fan flair — zero effect on car performance or physics. Rep your hero on the podium!</p>
+          </div>
+          <div class="fan-pill">★ Fan Pick · Cosmetic Only</div>
+        </div>
+
+        <div class="filter-row">
+          <button class="chip-btn active" id="driver-filter-team">Show My Team First</button>
+          <button class="chip-btn" id="driver-filter-all">All 22 Drivers</button>
+          <div class="driver-search-wrap">
+            <input id="driver-search" type="text" placeholder="Search driver or #number..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="drivers-grid" class="drivers-grid"></div>
+
+        <div class="screen-footer between">
+          <button class="btn-secondary" data-nav="team">← Change Team</button>
+          <button id="btn-to-gear" class="btn-primary" disabled>Customize Suit &amp; Helmet →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: HISTORICAL RACE SUIT & HELMET -->
+    <section id="screen-gear" class="screen">
+      <div class="container">
+        <div class="screen-header">
+          <div>
+            <div class="eyebrow">STEP 3 OF 4 · AUTHENTIC TEAM HERITAGE ARCHIVE</div>
+            <h1 class="page-title">Race Suit &amp; <span class="accent">Helmet</span></h1>
+            <p class="sub-text" id="gear-subtitle">Pick real-life iconic suits and helmets worn by your team across Formula 1 history. Both appear directly on your car on track!</p>
+          </div>
+        </div>
+
+        <div class="gear-layout">
+          <!-- Left: Live Preview Showcase -->
+          <div class="gear-showcase">
+            <div class="showcase-card" id="gear-showcase-card">
+              <div class="showcase-tag" id="showcase-team-tag">TEAM</div>
+              <div class="showcase-visuals">
+                <div class="showcase-suit" id="showcase-suit-svg"></div>
+                <div class="showcase-right-col">
+                  <div class="showcase-helmet" id="showcase-helmet-svg"></div>
+                  <div class="showcase-car" id="showcase-car-svg"></div>
+                </div>
+              </div>
+              <div class="showcase-meta">
+                <div class="showcase-row">
+                  <span class="meta-label">SUIT</span>
+                  <span class="meta-val" id="showcase-suit-name">—</span>
+                </div>
+                <div class="showcase-row">
+                  <span class="meta-label">HELMET</span>
+                  <span class="meta-val" id="showcase-helmet-name">—</span>
+                </div>
+                <div class="showcase-row">
+                  <span class="meta-label">FAN PICK</span>
+                  <span class="meta-val" id="showcase-driver-name">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Selectable Historical Suits & Helmets -->
+          <div class="gear-selectors">
+            <div class="gear-block">
+              <h2 class="section-mini-title">Historic Race Suits (Costumes)</h2>
+              <div id="suits-grid" class="gear-grid"></div>
+            </div>
+
+            <div class="gear-block">
+              <h2 class="section-mini-title">Historic Helmets</h2>
+              <div id="helmets-grid" class="gear-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-footer between">
+          <button class="btn-secondary" data-nav="driver">← Change Driver</button>
+          <button id="btn-to-circuits" class="btn-primary">Go to 2027 F1 Calendar →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: 2027 F1 CALENDAR & DIFFICULTY LEVELS -->
+    <section id="screen-circuits" class="screen">
+      <div class="container">
+        <div class="screen-header">
+          <div>
+            <div class="eyebrow">STEP 4 OF 4 · OFFICIAL 24-RACE 2027 CALENDAR · 10 SPRINTS</div>
+            <h1 class="page-title">Select <span class="accent">Circuit</span> &amp; Level</h1>
+            <p class="sub-text">Progress from Rookie wide-runoff tracks up to Legend street circuits for pro racers — or jump straight into any Grand Prix.</p>
+          </div>
+          <div class="driver-summary-chip" id="paddock-summary-chip"></div>
+        </div>
+
+        <div class="calendar-toolbar">
+          <div class="toolbar-group">
+            <button class="chip-btn active" id="sort-difficulty">By Difficulty Level (1 → 5)</button>
+            <button class="chip-btn" id="sort-calendar">2027 Round Order (R1 → R24)</button>
+            <button class="chip-btn" id="filter-sprint">Sprint Weekends Only (10)</button>
+          </div>
+          <div class="level-filter-pills" id="level-filter-pills">
+            <button class="lvl-pill active" data-lvl="all">All</button>
+            <button class="lvl-pill lvl-1" data-lvl="1">L1 Rookie</button>
+            <button class="lvl-pill lvl-2" data-lvl="2">L2 Club</button>
+            <button class="lvl-pill lvl-3" data-lvl="3">L3 Challenger</button>
+            <button class="lvl-pill lvl-4" data-lvl="4">L4 Pro</button>
+            <button class="lvl-pill lvl-5" data-lvl="5">L5 Legend</button>
+          </div>
+        </div>
+
+        <div id="circuits-container" class="circuits-container"></div>
+
+        <div class="screen-footer between">
+          <button class="btn-secondary" data-nav="gear">← Suit &amp; Helmet</button>
+          <button class="btn-secondary" data-nav="controls">Review Controls</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIRCUIT BRIEFING MODAL -->
+    <div id="briefing-modal" class="modal-overlay" hidden>
+      <div class="modal-card briefing-card">
+        <button id="briefing-close" class="modal-close" aria-label="Close">×</button>
+        <div class="briefing-grid">
+          <div class="briefing-map-col">
+            <div class="briefing-map-wrap" id="briefing-map-svg"></div>
+            <div class="map-legend">
+              <span><i class="lg-dot" style="background:#ff4b4b"></i>Sector 1</span>
+              <span><i class="lg-dot" style="background:#38bdf8"></i>Sector 2</span>
+              <span><i class="lg-dot" style="background:#facc15"></i>Sector 3</span>
+              <span><i class="lg-line"></i>DRS Zone</span>
+            </div>
+          </div>
+          <div class="briefing-info-col">
+            <div class="briefing-badges" id="briefing-badges"></div>
+            <h2 id="briefing-title" class="briefing-title">Grand Prix</h2>
+            <p id="briefing-circuit-name" class="briefing-sub">Circuit</p>
+            <p id="briefing-desc" class="briefing-desc"></p>
+
+            <div class="briefing-stats" id="briefing-stats"></div>
+
+            <div class="briefing-corners">
+              <div class="mini-label">SIGNATURE CORNERS</div>
+              <div id="briefing-corners-list" class="corner-tags"></div>
+            </div>
+
+            <div class="race-mode-picker">
+              <div class="mini-label">CAMERA VIEW (SWITCH LIVE WITH V)</div>
+              <div class="mode-buttons two-col">
+                <button class="view-btn active" data-view="cockpit"><strong>🏎 Cockpit View</strong><span>Inside Halo &amp; Wheel</span></button>
+                <button class="view-btn" data-view="topdown"><strong>🦅 Top-Down</strong><span>Full Circuit Overview</span></button>
+              </div>
+            </div>
+
+            <div class="race-mode-picker">
+              <div class="mini-label">RACE FORMAT</div>
+              <div class="mode-buttons">
+                <button class="mode-btn active" data-laps="3"><strong>Sprint</strong><span>3 Laps</span></button>
+                <button class="mode-btn" data-laps="5"><strong>Grand Prix</strong><span>5 Laps</span></button>
+                <button class="mode-btn" data-laps="1"><strong>Hotlap</strong><span>Time Trial</span></button>
+              </div>
+            </div>
+
+            <div class="briefing-actions">
+              <button id="btn-launch-race" class="btn-primary btn-lg full-w">
+                LIGHTS OUT — START RACE <span class="btn-arrow">▶</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: LIVE RACE CANVAS -->
+    <section id="screen-race" class="screen race-screen">
+      <canvas id="race-canvas"></canvas>
+
+      <!-- Live Broadcast HUD -->
+      <div id="race-hud" class="race-hud">
+        <!-- Top Left: Timing Tower / Position -->
+        <div class="hud-tl">
+          <div class="hud-pos-box" id="hud-pos-box">
+            <span class="hud-pos-label">POS</span>
+            <span class="hud-pos-val" id="hud-pos">P1</span>
+            <span class="hud-pos-total" id="hud-pos-total">/12</span>
+          </div>
+          <div class="hud-lap-box">
+            <div class="hud-row"><span class="hud-k">LAP</span><span class="hud-v" id="hud-lap">1 / 3</span></div>
+            <div class="hud-row"><span class="hud-k">TIME</span><span class="hud-v mono" id="hud-lap-time">0:00.000</span></div>
+            <div class="hud-row"><span class="hud-k">BEST</span><span class="hud-v mono purple" id="hud-best-time">--:--.---</span></div>
+          </div>
+          <div class="hud-sector-toast" id="hud-sector-toast" hidden></div>
+        </div>
+
+        <!-- Top Center: Track Name + Corner Warning -->
+        <div class="hud-tc">
+          <div class="hud-track-badge" id="hud-track-badge">MONZA · L1 ROOKIE</div>
+          <div class="hud-corner-alert" id="hud-corner-alert" hidden>
+            <span id="hud-corner-arrow">↱</span>
+            <span id="hud-corner-text">BRAKE</span>
+          </div>
+          <div class="hud-wrong-way" id="hud-wrong-way" hidden>⚠ WRONG WAY</div>
+          <div class="hud-offtrack" id="hud-offtrack" hidden>OFF TRACK</div>
+        </div>
+
+        <!-- Top Right: Live Track Minimap + Buttons -->
+        <div class="hud-tr">
+          <div class="hud-mini-controls">
+            <button id="hud-btn-view" class="hud-icon-btn" title="Cockpit / Top-Down (V)" style="width:auto;padding:0 10px;font-size:11.5px;font-weight:800;">🏎 VIEW (V)</button>
+            <button id="hud-btn-halo" class="hud-icon-btn" title="Toggle Halo (H)" style="width:auto;padding:0 9px;font-size:11px;font-weight:800;">HALO (H)</button>
+            <button id="hud-btn-cam" class="hud-icon-btn" title="Zoom Camera (C)">🎥</button>
+            <button id="hud-btn-mute" class="hud-icon-btn" title="Mute (M)">🔊</button>
+            <button id="hud-btn-restart" class="hud-icon-btn" title="Restart (R)">↺</button>
+            <button id="hud-btn-pause" class="hud-icon-btn" title="Pause (P)">⏸</button>
+          </div>
+          <div class="hud-minimap-wrap">
+            <canvas id="minimap-canvas" width="176" height="146"></canvas>
+            <div class="hud-mini-legend" id="hud-driver-tag">FAN: —</div>
+          </div>
+        </div>
+
+        <!-- Start Lights Overlay -->
+        <div id="lights-overlay" class="lights-overlay" hidden>
+          <div class="lights-gantry">
+            <div class="light-col"><span class="bulb"></span><span class="bulb"></span></div>
+            <div class="light-col"><span class="bulb"></span><span class="bulb"></span></div>
+            <div class="light-col"><span class="bulb"></span><span class="bulb"></span></div>
+            <div class="light-col"><span class="bulb"></span><span class="bulb"></span></div>
+            <div class="light-col"><span class="bulb"></span><span class="bulb"></span></div>
+          </div>
+          <div id="lights-caption" class="lights-caption">GET READY</div>
+        </div>
+
+        <!-- Bottom Left: Controls reminder + Standings peek -->
+        <div class="hud-bl">
+          <div class="hud-standings" id="hud-standings"></div>
+          <div class="hud-key-hint">WASD/Arrows · <kbd>SPACE</kbd> DRS · <kbd>V</kbd> Cockpit/Top-Down · <kbd>H</kbd> Halo · <kbd>P</kbd> Pause</div>
+        </div>
+
+        <!-- Bottom Right: Digital F1 Telemetry Cluster -->
+        <div class="hud-br">
+          <div class="rpm-bar" id="hud-rpm-bar"></div>
+          <div class="telemetry-main">
+            <div class="gear-box">
+              <span class="tel-label">GEAR</span>
+              <span class="gear-val" id="hud-gear">N</span>
+            </div>
+            <div class="speed-box">
+              <span class="speed-val mono" id="hud-speed">0</span>
+              <span class="tel-label">KM/H</span>
+            </div>
+          </div>
+          <div class="drs-bar-wrap">
+            <div class="drs-label-row">
+              <span id="hud-drs-status">DRS / BOOST</span>
+              <span id="hud-drs-pct">100%</span>
+            </div>
+            <div class="drs-track"><div class="drs-fill" id="hud-drs-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Controls -->
+        <div id="touch-controls" class="touch-controls">
+          <div class="touch-left">
+            <button id="tc-left" class="tc-btn">◀</button>
+            <button id="tc-right" class="tc-btn">▶</button>
+          </div>
+          <div class="touch-right">
+            <button id="tc-boost" class="tc-btn tc-boost">DRS</button>
+            <button id="tc-brake" class="tc-btn tc-brake">BRK</button>
+            <button id="tc-gas" class="tc-btn tc-gas">GAS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="modal-overlay" hidden>
+        <div class="modal-card compact-card">
+          <div class="eyebrow">RACE PAUSED</div>
+          <h2 class="briefing-title">Pit Wall</h2>
+          <div class="pause-controls-mini">
+            <div><kbd>W</kbd>/<kbd>↑</kbd> Throttle</div>
+            <div><kbd>S</kbd>/<kbd>↓</kbd> Brake</div>
+            <div><kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer</div>
+            <div><kbd>SPACE</kbd> DRS Boost</div>
+            <div><kbd>SHIFT</kbd> Hairpin Drift</div>
+            <div><kbd>C</kbd> Camera Zoom</div>
+          </div>
+          <div class="stack-btns">
+            <button id="btn-resume" class="btn-primary full-w">Resume Race ▶</button>
+            <button id="btn-pause-restart" class="btn-secondary full-w">Restart Race ↺</button>
+            <button id="btn-pause-circuits" class="btn-secondary full-w">Exit to 2027 Calendar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finish / Results Overlay -->
+      <div id="finish-overlay" class="modal-overlay" hidden>
+        <div class="modal-card finish-card">
+          <div class="checkered-strip"></div>
+          <div class="eyebrow" id="finish-eyebrow">CHECKERED FLAG</div>
+          <h2 class="finish-title" id="finish-title">P1 — VICTORY!</h2>
+          <p class="finish-sub" id="finish-sub">Italian Grand Prix · Monza</p>
+
+          <div class="finish-hero-row">
+            <div class="finish-driver-badge" id="finish-driver-badge"></div>
+            <div class="finish-stats-grid" id="finish-stats-grid"></div>
+          </div>
+
+          <div class="finish-standings-wrap">
+            <div class="mini-label">FINAL CLASSIFICATION (2026 GRID)</div>
+            <div id="finish-classification" class="finish-classification"></div>
+          </div>
+
+          <div class="finish-actions">
+            <button id="btn-finish-retry" class="btn-secondary">Race Again ↺</button>
+            <button id="btn-finish-calendar" class="btn-secondary">All 2027 Circuits</button>
+            <button id="btn-finish-next" class="btn-primary">Next Circuit →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ordered scripts (works over file:// and HTTP with zero build step!) -->
+  <script src="js/data/teams.js"></script>
+  <script src="js/data/circuits.js"></script>
+  <script src="js/ui/art.js"></script>
+  <script src="js/game/audio.js"></script>
+  <script src="js/game/trackBuilder.js"></script>
+  <script src="js/game/cockpitView.js"></script>
+  <script src="js/game/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
