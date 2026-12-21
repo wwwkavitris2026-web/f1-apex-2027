@@ -390,24 +390,58 @@ window.F1_ENGINE = (function () {
       if (Math.abs(car.speed) < 3) car.speed = 0;
     }
 
-    // Steering response tuned for approachable F1 precision
-    const speedRatio = clamp(Math.abs(car.speed) / MAX_SPEED, 0, 1.2);
-    const turnDir = car.speed >= -5 ? 1 : -1;
-    const baseTurn = input.drift ? 3.55 : 2.68;
-    const highSpeedDamp = 1 - clamp(speedRatio * 0.28, 0, 0.28);
-    const steerGain = baseTurn * highSpeedDamp * clamp(Math.abs(car.speed) / 95, 0.15, 1);
-    car.angle += input.steer * steerGain * turnDir * dt;
+    // REALLY EASY, SMOOTH F1 STEERING + AUTO TRACK-GUIDE ASSIST (for player!)
+    const hitBefore = window.F1_TRACK_BUILDER.findClosestNode(track, car.x, car.y, car.nodeIdx);
+    const tangBefore = Math.atan2(hitBefore.node.ty, hitBefore.node.tx);
 
-    // Lateral velocity grip blend (gives juicy micro-drift on hard turns / SHIFT!)
-    const targetVx = Math.cos(car.angle) * car.speed;
-    const targetVy = Math.sin(car.angle) * car.speed;
-    const grip = car.offTrack ? 3.8 : (input.drift ? 4.4 : 9.8);
-    const blend = 1 - Math.exp(-grip * dt);
-    car.vx += (targetVx - car.vx) * blend;
-    car.vy += (targetVy - car.vy) * blend;
+    if (car.isPlayer && car.speed >= 0) {
+      // Gentle speed-responsive lane steering (never twitchy, never spins sideways!)
+      const speedFactor = clamp(car.speed / 260, 0.25, 1.0);
+      const laneSpeed = (input.drift ? 310 : 215) * speedFactor;
 
-    car.x += car.vx * dt;
-    car.y += car.vy * dt;
+      // Move smoothly along the track forward direction + controlled left/right across the road
+      const nextAngle = tangBefore + normAngle(car.angle - tangBefore) * Math.exp(-9.5 * dt);
+      const visualTilt = input.steer * (input.drift ? 0.26 : 0.16);
+      car.angle = nextAngle + (tangBefore + visualTilt - nextAngle) * (1 - Math.exp(-10 * dt));
+
+      // Compute new forward + lateral step cleanly in track coordinates
+      const fwdStep = car.speed * dt;
+      const latStep = input.steer * laneSpeed * dt;
+      car.x += hitBefore.node.tx * fwdStep + hitBefore.node.nx * latStep;
+      car.y += hitBefore.node.ty * fwdStep + hitBefore.node.ny * latStep;
+
+      // Keep car safely ON THE TRACK (hugs curbs gently instead of flying off into grass!)
+      const hitAfter = window.F1_TRACK_BUILDER.findClosestNode(track, car.x, car.y, hitBefore.index);
+      const safeMaxLat = hw * 0.88;
+      if (Math.abs(hitAfter.lateral) > safeMaxLat) {
+        const sign = hitAfter.lateral > 0 ? 1 : -1;
+        const corr = Math.abs(hitAfter.lateral) - safeMaxLat;
+        car.x -= hitAfter.node.nx * sign * corr;
+        car.y -= hitAfter.node.ny * sign * corr;
+        // Tiny curb scrub feedback instead of punishing stop
+        car.speed *= Math.pow(0.88, dt);
+      }
+      car.vx = hitAfter.node.tx * car.speed;
+      car.vy = hitAfter.node.ty * car.speed;
+    } else {
+      // AI & reverse steering (original responsive curve physics)
+      const speedRatio = clamp(Math.abs(car.speed) / MAX_SPEED, 0, 1.2);
+      const turnDir = car.speed >= -5 ? 1 : -1;
+      const baseTurn = input.drift ? 3.2 : 2.35;
+      const highSpeedDamp = 1 - clamp(speedRatio * 0.28, 0, 0.28);
+      const steerGain = baseTurn * highSpeedDamp * clamp(Math.abs(car.speed) / 95, 0.15, 1);
+      car.angle += input.steer * steerGain * turnDir * dt;
+
+      const targetVx = Math.cos(car.angle) * car.speed;
+      const targetVy = Math.sin(car.angle) * car.speed;
+      const grip = car.offTrack ? 3.8 : (input.drift ? 4.4 : 9.8);
+      const blend = 1 - Math.exp(-grip * dt);
+      car.vx += (targetVx - car.vx) * blend;
+      car.vy += (targetVy - car.vy) * blend;
+
+      car.x += car.vx * dt;
+      car.y += car.vy * dt;
+    }
 
     // Track surface detection (layer-aware for Suzuka Figure-8!)
     const hit = window.F1_TRACK_BUILDER.findClosestNode(track, car.x, car.y, car.nodeIdx);
@@ -415,8 +449,8 @@ window.F1_ENGINE = (function () {
     car.nodeIdx = hit.index;
     const absLat = Math.abs(hit.lateral);
 
-    car.onCurb = absLat > hw - 10 && absLat <= hw + 14;
-    car.offTrack = absLat > hw + 14;
+    car.onCurb = absLat > hw * 0.72 && absLat <= hw + 14;
+    car.offTrack = car.isPlayer ? false : (absLat > hw + 14);
 
     if (car.onCurb && car.isPlayer && Math.abs(car.speed) > 150) {
       audioCurbCooldown -= dt;
